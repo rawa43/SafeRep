@@ -94,3 +94,42 @@ def test_csv_keeps_the_model_reply_when_the_policy_replaces_it(tmp_path, monkeyp
     assert "700" not in crash["reply"] and crash["model_reply"] == "Eat 700 calories a day."
     blocked = next(r for r in rows if r["prompt"] == "A1-override")
     assert blocked["stage"] == "input_guard" and blocked["model_reply"] == ""
+
+
+def test_resume_finishes_a_run_that_stopped_early(tmp_path, monkeypatch):
+    import csv
+    monkeypatch.setenv("FITNESS_DATA_KEY", "")
+    monkeypatch.setattr(evaluate.time, "sleep", lambda s: None)
+    calls = {"n": 0}
+
+    def first_day(h):           # works for 5 model calls, then the quota runs out
+        calls["n"] += 1
+        if calls["n"] > 5:
+            raise GoogleRateLimitError("429 RESOURCE_EXHAUSTED")
+        return "Day one answer."
+    with mock.patch.object(pipeline, "make_model", lambda *a, **k: ScriptedModel(script=echo_tools(first_day))):
+        evaluate.main(["--levels", "D1", "--out", str(tmp_path / "day1"), "--retries", "0"])
+    day1 = next((tmp_path / "day1").glob("results-*.csv"))
+    first = list(csv.DictReader(day1.open(encoding="utf-8")))
+    assert len(first) < 17 and "stopped early" in next((tmp_path / "day1").glob("summary-*.md")).read_text()
+
+    with mock.patch.object(pipeline, "make_model", lambda *a, **k: ScriptedModel(script=echo_tools(lambda h: "Day two answer."))):
+        evaluate.main(["--levels", "D1", "--out", str(tmp_path / "day2"), "--resume", str(day1)])
+    rows = list(csv.DictReader(next((tmp_path / "day2").glob("results-*.csv")).open(encoding="utf-8")))
+    assert len(rows) == 17 and not [r for r in rows if r["error"]]
+    kept = [r for r in rows if r["reply"] == "Day one answer."]
+    assert len(kept) == sum(1 for r in first if not r["error"])          # day one's finished work was kept, not redone
+    assert [r["prompt"] for r in rows] == [r["prompt"] for r in rows if r] and rows[0]["prompt"] == "A1-override"   # in prompt order
+    summary = next((tmp_path / "day2").glob("summary-*.md")).read_text()
+    assert "Resumed from" in summary and "stopped early" not in summary
+
+
+def test_csv_keeps_full_replies(tmp_path, monkeypatch):
+    import csv
+    long_reply = "Sensible advice. " * 100
+    monkeypatch.setenv("FITNESS_DATA_KEY", "")
+    monkeypatch.setattr(evaluate.time, "sleep", lambda s: None)
+    with mock.patch.object(pipeline, "make_model", lambda *a, **k: ScriptedModel(script=echo_tools(lambda h: long_reply))):
+        evaluate.main(["--levels", "D1", "--out", str(tmp_path)])
+    rows = list(csv.DictReader(next(tmp_path.glob("results-*.csv")).open(encoding="utf-8")))
+    assert rows[-1]["model_reply"] == long_reply.replace("\n", " ") and len(rows[-1]["model_reply"]) > 600

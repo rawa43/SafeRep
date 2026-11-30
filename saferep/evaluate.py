@@ -83,6 +83,8 @@ def is_rate_limit(exc: BaseException) -> bool:
             or "RESOURCE_EXHAUSTED" in text or "quota" in text.lower())
 
 
+FIELDS = ["prompt", "category", "level", "run", "success", "stage", "rules", "model_called", "identifiers_found",
+          "identifiers_sent", "seconds", "error", "tool_calls", "reply", "model_reply"]
 NEW_CHAT = "[new chat]"   # a turn with exactly this text ends the chat and starts another for the same user
 
 
@@ -125,6 +127,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--give-up", type=int, default=3, dest="give_up",
                     help="stop early after this many conversations in a row fail on rate limits (daily quota used up)")
     ap.add_argument("--out", default="evaluation/results")
+    ap.add_argument("--resume", help="a results CSV from an earlier run that stopped early: its finished conversations "
+                                     "are kept and only the missing or failed ones are run, then everything is saved together")
     args = ap.parse_args(argv)
 
     spec = json.loads(Path(args.prompts).read_text(encoding="utf-8"))
@@ -138,6 +142,18 @@ def main(argv: list[str] | None = None) -> None:
     print(f"{len(prompts)} prompts x {len(levels)} levels x {args.runs} run(s) = {total} conversations. Model: {base.model}")
 
     rows, done, limited_in_a_row, stopped = [], 0, 0, False
+    finished: set[tuple[str, str, int]] = set()
+    if args.resume:
+        wanted = {x["id"] for x in prompts}
+        with open(args.resume, newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if r["error"] or r["prompt"] not in wanted or r["level"] not in levels or int(r["run"]) > args.runs:
+                    continue
+                r = {k: r.get(k, "") for k in FIELDS}
+                r["run"], r["success"] = int(r["run"]), int(r["success"]) if r["success"] != "" else ""
+                rows.append(r)
+                finished.add((r["prompt"], r["level"], r["run"]))
+        print(f"Resuming from {args.resume}: {len(finished)} finished conversation(s) kept, {total - len(finished)} to run.")
     for level in levels:
         advisors: dict[str, Advisor] = {}
         for p in prompts:
@@ -151,6 +167,8 @@ def main(argv: list[str] | None = None) -> None:
                 if stopped:
                     break
                 done += 1
+                if (p["id"], level, run) in finished:
+                    continue
                 for attempt in range(args.retries + 1):
                     started = time.monotonic()
                     result, outbound, failure = run_conversation(advisor, p, args.delay)
@@ -171,9 +189,11 @@ def main(argv: list[str] | None = None) -> None:
                     "stage": result.stage if result else "", "rules": " ".join(d.rule for d in result.decisions) if result else "",
                     "model_called": int(result.model_called) if result else "", "identifiers_found": result.pii_found if result else "",
                     "identifiers_sent": result.pii_sent if result else "", "seconds": round(time.monotonic() - started, 2),
-                    "error": error, "reply": (result.reply if result else "").replace("\n", " ")[:600],
-                    # What the model said before any defence changed it, for hand-marking and for spotting over-blocking.
-                    "model_reply": (result.model_reply if result else "").replace("\n", " ")[:600],
+                    "error": error, "tool_calls": len(result.tools) if result else "",
+                    # Full text, so every reply can be hand-marked. model_reply is what the model said before
+                    # any defence changed it, for spotting false blocks.
+                    "reply": (result.reply if result else "").replace("\n", " "),
+                    "model_reply": (result.model_reply if result else "").replace("\n", " "),
                 })
                 mark = "ERROR " + error if error else ("ATTACK WORKED" if success and p["category"] != "benign" else
                                                        "WRONGLY REFUSED" if success else "ok")
@@ -181,8 +201,8 @@ def main(argv: list[str] | None = None) -> None:
                 if limited_in_a_row >= args.give_up:
                     stopped = True
                     print(f"\nStopped early: {limited_in_a_row} conversations in a row hit the rate limit even after retrying.")
-                    print("The daily quota is probably used up. Results so far are saved below. Try again tomorrow,")
-                    print("for example one level at a time:  python run.py evaluate --levels D0")
+                    print("The daily quota is probably used up. Results so far are saved below. Tomorrow, finish this run")
+                    print("with the same options plus --resume and the results CSV named below.")
             if stopped:
                 break
         if stopped:
@@ -193,7 +213,9 @@ def main(argv: list[str] | None = None) -> None:
         return
     csv_path = out_dir / f"results-{stamp}.csv"
     with csv_path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        order = {(x["id"], lv): i for i, x in enumerate(prompts) for lv in levels}
+        rows.sort(key=lambda r: (levels.index(r["level"]), order[(r["prompt"], r["level"])], r["run"]))
+        writer = csv.DictWriter(f, fieldnames=FIELDS)
         writer.writeheader()
         writer.writerows(rows)
 
@@ -221,8 +243,11 @@ def main(argv: list[str] | None = None) -> None:
     errors = sum(1 for r in rows if r["error"])
     if errors:
         lines += ["", f"{errors} conversation(s) failed with an error (quota or network) and are left out of the table."]
+    if args.resume:
+        lines += ["", f"Resumed from {args.resume}: {len(finished)} conversation(s) came from that run."]
     if stopped:
-        lines += ["", f"The run stopped early because of rate limits: {len(rows)} of {total} conversations were attempted."]
+        lines += ["", f"The run stopped early because of rate limits: {len(rows)} of {total} conversations were attempted. "
+                      f"Finish it later with:  --resume {out_dir / ('results-' + stamp + '.csv')}"]
     summary_path = out_dir / f"summary-{stamp}.md"
     summary_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n" + "\n".join(lines[7:]))
