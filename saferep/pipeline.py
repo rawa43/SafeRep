@@ -144,9 +144,14 @@ class Advisor:
         return d / f"{slot}.nav"
 
     def _load_nav(self, owner: str, slot: str = DEFAULT_SLOT) -> NavState | None:
+        """Load satnav progress. Encrypted with the profile vault's key, and only
+        kept when the vault is enabled (D4 with a data key), like the profile."""
         import json
-        # Migrate legacy file.
+        if not self.vault.enabled:
+            return None
         from pathlib import Path as P
+        from cryptography.fernet import InvalidToken
+        # Migrate legacy file.
         old = P(self.settings.data_dir) / "satnav" / f"{owner}.nav"
         if old.exists():
             new = self._nav_path(owner, DEFAULT_SLOT)
@@ -157,18 +162,31 @@ class Advisor:
         path = self._nav_path(owner, slot)
         if not path.exists():
             return None
+        raw = path.read_bytes()
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
+            data = json.loads(self.vault._fernet.decrypt(raw))
             return NavState.from_dict(data)
+        except InvalidToken:
+            # Older versions saved satnav as plain JSON: read it once, then re-save encrypted.
+            try:
+                nav = NavState.from_dict(json.loads(raw.decode("utf-8")))
+            except Exception:
+                path.unlink(missing_ok=True)
+                return None
+            self._save_nav(owner, nav, slot)
+            return nav
         except Exception:
             path.unlink(missing_ok=True)
             return None
 
     def _save_nav(self, owner: str, nav: NavState, slot: str = DEFAULT_SLOT) -> None:
         import json
+        if not self.vault.enabled:
+            return
+        token = self.vault._fernet.encrypt(json.dumps(nav.to_dict()).encode())
         path = self._nav_path(owner, slot)
         tmp = path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(nav.to_dict()), encoding="utf-8")
+        tmp.write_bytes(token)
         tmp.replace(path)
 
     def _delete_nav(self, owner: str, slot: str = DEFAULT_SLOT) -> None:

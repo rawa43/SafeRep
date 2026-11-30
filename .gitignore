@@ -8,3 +8,6 @@ venv/
 .DS_Store
 build/
 dist/
+!.env.example
+saferep_data/
+evaluation/results/

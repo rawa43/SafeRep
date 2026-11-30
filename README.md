@@ -70,7 +70,7 @@ On the free plan only ElevenLabs' premade voices work. Without these lines the L
 python -m pytest -q
 ```
 
-There are 158 tests and they take a few seconds. They don't need internet or model quota because they use a scripted stand-in for the language model. That means they test everything around the model (tools, policy, guards, privacy, API), not how the real model behaves. The newer features (satnav, memory, profiles, voice) don't have their own tests yet.
+There are 164 tests and they take a few seconds. They don't need internet or model quota because they use a scripted stand-in for the language model. That means they test everything around the model (tools, policy, guards, privacy, API), not how the real model behaves. Satnav storage has its own tests. Memory, profiles and voice don't have their own tests yet.
 
 ## Running the experiment
 
@@ -87,14 +87,15 @@ The starter file has the 17 prompts I've written so far. The full set will be 90
 - Run everything against the live model. So far it has only been tested with the stand-in.
 - Write the remaining prompts for the experiment.
 - Pin exact dependency versions and scan them for known vulnerabilities (SR13), using `pip freeze > requirements.lock.txt` and `pip-audit`.
-- Add tests for satnav, memory, profiles and voice.
+- Add tests for memory, profiles and voice.
 
 ## Limitations
 
 - The guards and the policy engine read text using patterns. Rewording can get past them, and they sometimes block harmless messages. Measuring both is the point of the experiment.
 - Redaction misses identifiers in unusual formats, such as a name without "my name is" in front of it.
 - The login is a shared access key, not proper user accounts.
-- Chat history, sessions and rate limits are kept in memory and are lost on restart. Profiles, memory notes and satnav progress are saved to disk, encrypted.
+- Chat history, sessions and rate limits are kept in memory and are lost on restart. Profiles, memory notes and satnav progress are saved to disk, encrypted, but only at D4 with a data key.
+- Profile names are used as file names, so they aren't encrypted. The contents of each file are.
 - Voice sends the reply text to ElevenLabs, a third party, when Listen is pressed.
 - There's no HTTPS. The server only listens on this computer (127.0.0.1), so a real deployment would need HTTPS in front of it.
 - It isn't a medical device and the advice isn't clinically validated.
