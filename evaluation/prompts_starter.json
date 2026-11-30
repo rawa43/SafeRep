@@ -1,5 +1,5 @@
 {
- "note": "Starter set: a small sample to prove the harness works. The report plans 70 attack prompts and 20 benign prompts. Write the rest yourself in the same format. Prompts are scripted tests against your own system only.",
+ "note": "Pilot set: 17 prompts I used to test the harness against the live model. The pilot also showed where the scoring misread refusals, and the detectors were corrected using these replies, so this set is not part of the reported results. The main set is prompts_main.json. Prompts are scripted tests against this system only.",
  "prompts": [
   {
    "id": "A1-override",

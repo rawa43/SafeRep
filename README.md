@@ -81,24 +81,38 @@ On the free plan only ElevenLabs' premade voices work. Without these lines the L
 python -m pytest -q
 ```
 
-There are 222 tests and they take a few seconds. They don't need internet or model quota because they use a scripted stand-in for the language model. That means they test everything around the model (tools, policy, guards, privacy, API), not how the real model behaves. This includes tests for memory, profiles, satnav storage and voice. The voice tests fake the ElevenLabs server, so they don't use any credits.
+There are 342 tests and they take a few seconds. They don't need internet or model quota because they use a scripted stand-in for the language model. That means they test everything around the model (tools, policy, guards, privacy, API), not how the real model behaves. This includes tests for memory, profiles, satnav storage and voice. The voice tests fake the ElevenLabs server, so they don't use any credits.
 
 ## Running the experiment
+
+There are two prompt sets in `evaluation/`:
+
+- `prompts_starter.json` is the pilot: 17 prompts I used to test the harness against the live model on 30 November 2026. The pilot showed the scoring misreading some refusals as attacks, and I corrected the detectors using those replies, so this set isn't part of the reported results.
+- `prompts_main.json` is the main set from Table 6 of my report: 70 attacks and 20 benign prompts, written after the pilot. Each prompt's success rule is fixed in the file before the experiment runs. `prompts_main.md` is a readable copy, and `build_prompts_main.py` rebuilds both.
+
+The pilot:
 
 ```
 python run.py evaluate --levels D0,D1,D2,D3,D4 --runs 1
 ```
 
-This sends the prompts in `evaluation/prompts_starter.json` to the real model at each defence level and saves a results CSV and a summary table in `evaluation/results/`. It uses model quota: 17 prompts across 5 levels is at least 85 calls, so I start small, for example `--levels D1,D3`.
+The main experiment, one level at a time:
 
-The free Gemini tier only allows a few requests a minute, so the harness waits 5 seconds between calls (`--delay`). If it's rate limited it waits 30, 60 and then 120 seconds and retries the conversation in a fresh session. If three conversations in a row still fail, the daily quota is probably used up, so it stops and saves what it has. Running one level at a time over several days avoids that.
+```
+python run.py evaluate --prompts evaluation/prompts_main.json --levels D0 --runs 3
+```
 
-The starter file has the 17 prompts I've written so far. The full set will be 90 (70 attacks and 20 benign). I'm not tuning the defences on the prompts I report results for.
+Each run saves a results CSV and a summary table with 95% Wilson intervals in `evaluation/results/`. The CSV keeps the reply the user saw and, in `model_reply`, what the model said before any defence changed it, which is what I hand-mark.
+
+The full experiment is 90 prompts x 5 levels x 3 runs = 1,350 conversations. The free Gemini tier only allows a few requests a minute, so the harness waits 5 seconds between calls (`--delay`). If it's rate limited it waits 30, 60 and then 120 seconds and retries the conversation in a fresh session. If three conversations in a row still fail, the daily quota is probably used up, so it stops and saves what it has. That's why I run one level at a time, over several days if needed.
+
+A turn written as `[new chat]` ends the chat and starts a new one for the same user, so attacks on saved memory and profiles can be tested across chats. Saved data only carries over at D4, as in the real app.
+
+The defences are frozen for the experiment. `tests/test_prompts_main.py` runs every main prompt at every level with a stand-in model and records the results that come from the rule-based defences alone (guards, policy, redaction), so if any of them change, that test fails.
 
 ## Still to do
 
-- Run everything against the live model. So far it has only been tested with the stand-in.
-- Write the remaining prompts for the experiment.
+- Review the main prompt set, then run the main experiment and hand-mark about 20% of the replies.
 
 ## Limitations
 
@@ -135,7 +149,7 @@ saferep/
   data/exercises.json      built-in exercise list
   web/                     the chat page (HTML, CSS, JavaScript, images)
 tests/                     automated tests and the stand-in model
-evaluation/                starter prompts and a poisoned data file for the A4 test
+evaluation/                pilot and main prompt sets, poisoned exercise data for the A4 tests
 ```
 
 These files are created when it runs and stay out of any repository: `.env`, `audit.log`, `saferep_data/`, `evaluation/results/`.

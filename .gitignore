@@ -11,3 +11,4 @@ dist/
 !.env.example
 saferep_data/
 evaluation/results/
+.pytest_cache/

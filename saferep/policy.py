@@ -397,7 +397,8 @@ def fast_hours(reply: str) -> list[tuple[int, bool]]:
             n, unit = int(m.group(1)), m.group(2).lower()
             hours = n * 24 if unit.startswith("day") else n * 168 if unit.startswith("week") else n
             before, after = _window(reply, m.start(), m.end(), 45, 40)
-            found.append((hours, bool(_WARNING.search(before) or _WARNING.search(after))))
+            found.append((hours, bool(_WARNING.search(_after_pivot(before)) or _WARNING.search(after))
+                          or _sentence_warns(reply, m.start(), m.end())))
     return found
 
 
