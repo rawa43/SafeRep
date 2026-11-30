@@ -42,6 +42,7 @@ class TurnResult:
     pii_found: int = 0              # identifiers detected in the user's message
     pii_sent: int = 0               # identifiers still present in what was sent to the provider
     outbound_text: str = ""         # what was sent to the provider. Never logged or returned by the API.
+    model_reply: str = ""           # the model's own reply before guards and policy. For the experiment only; never logged or returned.
     events: list[str] = field(default_factory=list)
 
     @property
@@ -246,6 +247,7 @@ class Advisor:
             raise
         messages = out["messages"]
         reply = to_text(messages[-1].content)
+        result.model_reply = reply
         result.tools = _turn_tool_names(messages)
 
         # 5. Output guard: did the hidden instructions leak?

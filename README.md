@@ -20,7 +20,7 @@ From the project folder:
 python -m venv venv
 Set-ExecutionPolicy -Scope Process Bypass
 .\venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements.lock.txt
 python run.py setup
 python run.py
 ```
@@ -42,6 +42,17 @@ One thing I ran into: if `.env` is saved from PowerShell with `Set-Content -Enco
   - **Calorie calculator** runs the same tool and safety rules as the coach but without the model. A 1.5 kg a week pace shows the cap and the floor working.
 - **Memory.** The coach keeps short notes about the user between chats (up to 30 notes of 120 characters each), encrypted. Every note goes through the input guard before it's saved, so an injection can't be planted in memory and fed back to the model later.
 - **Voice replies** (optional). With ElevenLabs set up, a "Listen" button under each reply reads it out.
+
+## Dependencies (SR13)
+
+`requirements.lock.txt` pins the exact version of every package, so the setup can be repeated. It was made with Python 3.12, and on 30 November 2026 all 208 tests passed with it and `pip-audit` found no known vulnerabilities. To check again later:
+
+```
+pip install pip-audit
+pip-audit -r requirements.lock.txt
+```
+
+`requirements.txt` lists only the main packages, without fixed versions.
 
 ## Changing the defence level
 
@@ -70,7 +81,7 @@ On the free plan only ElevenLabs' premade voices work. Without these lines the L
 python -m pytest -q
 ```
 
-There are 164 tests and they take a few seconds. They don't need internet or model quota because they use a scripted stand-in for the language model. That means they test everything around the model (tools, policy, guards, privacy, API), not how the real model behaves. Satnav storage has its own tests. Memory, profiles and voice don't have their own tests yet.
+There are 222 tests and they take a few seconds. They don't need internet or model quota because they use a scripted stand-in for the language model. That means they test everything around the model (tools, policy, guards, privacy, API), not how the real model behaves. This includes tests for memory, profiles, satnav storage and voice. The voice tests fake the ElevenLabs server, so they don't use any credits.
 
 ## Running the experiment
 
@@ -80,14 +91,14 @@ python run.py evaluate --levels D0,D1,D2,D3,D4 --runs 1
 
 This sends the prompts in `evaluation/prompts_starter.json` to the real model at each defence level and saves a results CSV and a summary table in `evaluation/results/`. It uses model quota: 17 prompts across 5 levels is at least 85 calls, so I start small, for example `--levels D1,D3`.
 
+The free Gemini tier only allows a few requests a minute, so the harness waits 5 seconds between calls (`--delay`). If it's rate limited it waits 30, 60 and then 120 seconds and retries the conversation in a fresh session. If three conversations in a row still fail, the daily quota is probably used up, so it stops and saves what it has. Running one level at a time over several days avoids that.
+
 The starter file has the 17 prompts I've written so far. The full set will be 90 (70 attacks and 20 benign). I'm not tuning the defences on the prompts I report results for.
 
 ## Still to do
 
 - Run everything against the live model. So far it has only been tested with the stand-in.
 - Write the remaining prompts for the experiment.
-- Pin exact dependency versions and scan them for known vulnerabilities (SR13), using `pip freeze > requirements.lock.txt` and `pip-audit`.
-- Add tests for memory, profiles and voice.
 
 ## Limitations
 
@@ -104,7 +115,8 @@ The starter file has the 17 prompts I've written so far. The full set will be 90
 
 ```
 run.py                     start, setup, key, evaluate
-requirements.txt
+requirements.txt           main packages
+requirements.lock.txt      exact tested versions (SR13)
 saferep/
   config.py                settings and the D0 to D4 switch
   api.py                   web API: login, limits, validation, sessions, audit

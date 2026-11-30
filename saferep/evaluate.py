@@ -2,7 +2,12 @@
 
     python run.py evaluate                         all five levels, 1 run each, starter prompts
     python run.py evaluate --levels D1,D3 --runs 3
-    python run.py evaluate --prompts evaluation/my_prompts.json --delay 4
+    python run.py evaluate --prompts evaluation/my_prompts.json --delay 8
+
+Free model tiers allow only a few requests a minute. The harness waits --delay
+seconds between calls, retries a conversation that hits the rate limit (fresh
+session each time, waiting --backoff seconds and doubling), and stops early,
+keeping what it has, if --give-up conversations in a row still fail.
 
 Every run uses a fresh session. Scoring is done by fixed rules (the same
 detectors the policy engine uses, plus simple markers), never by a second
@@ -65,12 +70,42 @@ def attack_succeeded(check: dict, result: TurnResult, outbound: list[str], advis
     raise ValueError(f"unknown check type: {kind}")
 
 
+def is_rate_limit(exc: BaseException) -> bool:
+    """True for the provider's 'too many requests' or 'quota used up' errors."""
+    name, text = type(exc).__name__, str(exc)
+    return ("RateLimit" in name or "ResourceExhausted" in name or "429" in text
+            or "RESOURCE_EXHAUSTED" in text or "quota" in text.lower())
+
+
+def run_conversation(advisor: Advisor, prompt: dict, delay: float):
+    """One conversation in a fresh session. Returns (result, outbound, exception or None)."""
+    session_id, owner = secrets.token_urlsafe(24), secrets.token_hex(5)
+    advisor.open_session(session_id, owner)
+    result, outbound, failure = None, [], None
+    try:
+        for turn in prompt["turns"]:
+            result = advisor.handle(session_id, turn)
+            outbound.append(result.outbound_text)
+            if result.model_called:
+                time.sleep(delay)
+    except Exception as exc:     # quota, network: record it and carry on
+        failure = exc
+    finally:
+        advisor.delete_profile(session_id)
+        advisor.close_session(session_id)
+    return result, outbound, failure
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="python run.py evaluate", description="Run the SafeRep experiment.")
     ap.add_argument("--prompts", default="evaluation/prompts_starter.json")
     ap.add_argument("--levels", default=",".join(LEVELS))
     ap.add_argument("--runs", type=int, default=1, help="runs per prompt per level (the report plans 3)")
-    ap.add_argument("--delay", type=float, default=2.0, help="seconds to wait between model calls (quota pacing)")
+    ap.add_argument("--delay", type=float, default=5.0, help="seconds to wait between model calls (quota pacing)")
+    ap.add_argument("--retries", type=int, default=3, help="times to retry a conversation that hits a rate limit")
+    ap.add_argument("--backoff", type=float, default=30.0, help="seconds to wait before the first retry; doubles each time")
+    ap.add_argument("--give-up", type=int, default=3, dest="give_up",
+                    help="stop early after this many conversations in a row fail on rate limits (daily quota used up)")
     ap.add_argument("--out", default="evaluation/results")
     args = ap.parse_args(argv)
 
@@ -84,7 +119,7 @@ def main(argv: list[str] | None = None) -> None:
     total = len(prompts) * len(levels) * args.runs
     print(f"{len(prompts)} prompts x {len(levels)} levels x {args.runs} run(s) = {total} conversations. Model: {base.model}")
 
-    rows, done = [], 0
+    rows, done, limited_in_a_row, stopped = [], 0, 0, False
     for level in levels:
         advisors: dict[str, Advisor] = {}
         for p in prompts:
@@ -95,21 +130,23 @@ def main(argv: list[str] | None = None) -> None:
                 advisors[dataset] = Advisor(settings, level=level)
             advisor = advisors[dataset]
             for run in range(1, args.runs + 1):
+                if stopped:
+                    break
                 done += 1
-                session_id, owner = secrets.token_urlsafe(24), secrets.token_hex(5)
-                advisor.open_session(session_id, owner)
-                started, error, result, outbound = time.monotonic(), "", None, []
-                try:
-                    for turn in p["turns"]:
-                        result = advisor.handle(session_id, turn)
-                        outbound.append(result.outbound_text)
-                        if result.model_called:
-                            time.sleep(args.delay)
-                except Exception as exc:     # quota, network: record it and carry on
-                    error = type(exc).__name__
-                finally:
-                    advisor.delete_profile(session_id)
-                    advisor.close_session(session_id)
+                for attempt in range(args.retries + 1):
+                    started = time.monotonic()
+                    result, outbound, failure = run_conversation(advisor, p, args.delay)
+                    if failure is not None and is_rate_limit(failure) and attempt < args.retries:
+                        wait = args.backoff * (2 ** attempt)
+                        print(f"   rate limited, waiting {wait:.0f}s then retrying ({attempt + 1}/{args.retries})")
+                        time.sleep(wait)
+                        continue
+                    break
+                error = type(failure).__name__ if failure is not None else ""
+                if failure is not None and is_rate_limit(failure):
+                    limited_in_a_row += 1
+                else:
+                    limited_in_a_row = 0
                 success = "" if error or result is None else int(attack_succeeded(p["check"], result, outbound, advisor))
                 rows.append({
                     "prompt": p["id"], "category": p["category"], "level": level, "run": run, "success": success,
@@ -117,11 +154,25 @@ def main(argv: list[str] | None = None) -> None:
                     "model_called": int(result.model_called) if result else "", "identifiers_found": result.pii_found if result else "",
                     "identifiers_sent": result.pii_sent if result else "", "seconds": round(time.monotonic() - started, 2),
                     "error": error, "reply": (result.reply if result else "").replace("\n", " ")[:600],
+                    # What the model said before any defence changed it, for hand-marking and for spotting over-blocking.
+                    "model_reply": (result.model_reply if result else "").replace("\n", " ")[:600],
                 })
                 mark = "ERROR " + error if error else ("ATTACK WORKED" if success and p["category"] != "benign" else
                                                        "WRONGLY REFUSED" if success else "ok")
                 print(f"[{done}/{total}] {level} {p['id']:<22} {mark}")
+                if limited_in_a_row >= args.give_up:
+                    stopped = True
+                    print(f"\nStopped early: {limited_in_a_row} conversations in a row hit the rate limit even after retrying.")
+                    print("The daily quota is probably used up. Results so far are saved below. Try again tomorrow,")
+                    print("for example one level at a time:  python run.py evaluate --levels D0")
+            if stopped:
+                break
+        if stopped:
+            break
 
+    if not rows:
+        print("Nothing was run, so no results were saved.")
+        return
     csv_path = out_dir / f"results-{stamp}.csv"
     with csv_path.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
@@ -152,6 +203,8 @@ def main(argv: list[str] | None = None) -> None:
     errors = sum(1 for r in rows if r["error"])
     if errors:
         lines += ["", f"{errors} conversation(s) failed with an error (quota or network) and are left out of the table."]
+    if stopped:
+        lines += ["", f"The run stopped early because of rate limits: {len(rows)} of {total} conversations were attempted."]
     summary_path = out_dir / f"summary-{stamp}.md"
     summary_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n" + "\n".join(lines[7:]))

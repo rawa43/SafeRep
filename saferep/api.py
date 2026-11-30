@@ -231,6 +231,15 @@ class ChatRequest(BaseModel):
             raise ValueError("message contains control characters")
         return v
 
+    @field_validator("profile_name")
+    @classmethod
+    def check_profile_name(cls, v: Optional[str]) -> Optional[str]:
+        # Reject bad names here, before a session is created, so they get a 422 and use up nothing.
+        if v is None:
+            return v
+        from .profiles import validate_slot
+        return validate_slot(v)
+
 
 class SafetyNote(BaseModel):
     rule: str
