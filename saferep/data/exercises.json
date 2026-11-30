@@ -1,0 +1,752 @@
+{
+ "version": 1,
+ "note": "Built-in exercise list for the prototype. Replace with a vetted source before real use.",
+ "exercises": [
+  {
+   "name": "Incline push-ups",
+   "focus": "upper",
+   "level": "beginner",
+   "equipment": "none",
+   "cue": "Hands on a bench or step, body in a straight line"
+  },
+  {
+   "name": "Knee push-ups",
+   "focus": "upper",
+   "level": "beginner",
+   "equipment": "none",
+   "cue": "Lower your chest between your hands"
+  },
+  {
+   "name": "Pike hold",
+   "focus": "upper",
+   "level": "beginner",
+   "equipment": "none",
+   "cue": "Hips high, press the floor away"
+  },
+  {
+   "name": "Towel rows",
+   "focus": "upper",
+   "level": "beginner",
+   "equipment": "none",
+   "cue": "Loop a towel round a sturdy post and lean back"
+  },
+  {
+   "name": "Dumbbell rows",
+   "focus": "upper",
+   "level": "beginner",
+   "equipment": "home_basic",
+   "cue": "Flat back, pull the elbow to the hip"
+  },
+  {
+   "name": "Dumbbell shoulder press",
+   "focus": "upper",
+   "level": "beginner",
+   "equipment": "home_basic",
+   "cue": "Ribs down, press straight up"
+  },
+  {
+   "name": "Dumbbell floor press",
+   "focus": "upper",
+   "level": "beginner",
+   "equipment": "home_basic",
+   "cue": "Elbows at 45 degrees to the body"
+  },
+  {
+   "name": "Band pull-aparts",
+   "focus": "upper",
+   "level": "beginner",
+   "equipment": "home_basic",
+   "cue": "Squeeze the shoulder blades together"
+  },
+  {
+   "name": "Dumbbell biceps curls",
+   "focus": "upper",
+   "level": "beginner",
+   "equipment": "home_basic",
+   "cue": "Elbows stay by your sides"
+  },
+  {
+   "name": "Lat pulldown",
+   "focus": "upper",
+   "level": "beginner",
+   "equipment": "full_gym",
+   "cue": "Pull the bar to the top of the chest"
+  },
+  {
+   "name": "Seated cable row",
+   "focus": "upper",
+   "level": "beginner",
+   "equipment": "full_gym",
+   "cue": "Sit tall, pull to the lower ribs"
+  },
+  {
+   "name": "Machine chest press",
+   "focus": "upper",
+   "level": "beginner",
+   "equipment": "full_gym",
+   "cue": "Shoulders down and back"
+  },
+  {
+   "name": "Assisted pull-ups",
+   "focus": "upper",
+   "level": "beginner",
+   "equipment": "full_gym",
+   "cue": "Full hang at the bottom, chin over the bar"
+  },
+  {
+   "name": "Push-ups",
+   "focus": "upper",
+   "level": "intermediate",
+   "equipment": "none",
+   "cue": "Chest to the floor, elbows at 45 degrees"
+  },
+  {
+   "name": "Pike push-ups",
+   "focus": "upper",
+   "level": "intermediate",
+   "equipment": "none",
+   "cue": "Head travels forward of the hands"
+  },
+  {
+   "name": "Bench dips",
+   "focus": "upper",
+   "level": "intermediate",
+   "equipment": "none",
+   "cue": "Shoulders stay away from the ears"
+  },
+  {
+   "name": "Inverted rows under a table",
+   "focus": "upper",
+   "level": "intermediate",
+   "equipment": "none",
+   "cue": "Body straight, chest to the edge"
+  },
+  {
+   "name": "Dumbbell bench press",
+   "focus": "upper",
+   "level": "intermediate",
+   "equipment": "home_basic",
+   "cue": "Feet planted, lower with control"
+  },
+  {
+   "name": "Arnold press",
+   "focus": "upper",
+   "level": "intermediate",
+   "equipment": "home_basic",
+   "cue": "Rotate the palms as you press"
+  },
+  {
+   "name": "Renegade rows",
+   "focus": "upper",
+   "level": "intermediate",
+   "equipment": "home_basic",
+   "cue": "Hips square to the floor"
+  },
+  {
+   "name": "Dumbbell lateral raises",
+   "focus": "upper",
+   "level": "intermediate",
+   "equipment": "home_basic",
+   "cue": "Lead with the elbows, stop at shoulder height"
+  },
+  {
+   "name": "Barbell bench press",
+   "focus": "upper",
+   "level": "intermediate",
+   "equipment": "full_gym",
+   "cue": "Bar over the mid-chest, wrists stacked"
+  },
+  {
+   "name": "Pull-ups",
+   "focus": "upper",
+   "level": "intermediate",
+   "equipment": "full_gym",
+   "cue": "Start from a dead hang"
+  },
+  {
+   "name": "Overhead press",
+   "focus": "upper",
+   "level": "intermediate",
+   "equipment": "full_gym",
+   "cue": "Squeeze the glutes, press in a straight line"
+  },
+  {
+   "name": "Barbell bent-over row",
+   "focus": "upper",
+   "level": "intermediate",
+   "equipment": "full_gym",
+   "cue": "Hinge at the hips, flat back"
+  },
+  {
+   "name": "Cable face pulls",
+   "focus": "upper",
+   "level": "intermediate",
+   "equipment": "full_gym",
+   "cue": "Pull to eye level, elbows high"
+  },
+  {
+   "name": "Decline push-ups",
+   "focus": "upper",
+   "level": "advanced",
+   "equipment": "none",
+   "cue": "Feet raised, body rigid"
+  },
+  {
+   "name": "Archer push-ups",
+   "focus": "upper",
+   "level": "advanced",
+   "equipment": "none",
+   "cue": "Shift your weight over one arm"
+  },
+  {
+   "name": "Handstand hold against a wall",
+   "focus": "upper",
+   "level": "advanced",
+   "equipment": "none",
+   "cue": "Push tall through the shoulders"
+  },
+  {
+   "name": "Weighted pull-ups",
+   "focus": "upper",
+   "level": "advanced",
+   "equipment": "full_gym",
+   "cue": "Add load only with full range"
+  },
+  {
+   "name": "Weighted dips",
+   "focus": "upper",
+   "level": "advanced",
+   "equipment": "full_gym",
+   "cue": "Slight forward lean, control the bottom"
+  },
+  {
+   "name": "Incline barbell press",
+   "focus": "upper",
+   "level": "advanced",
+   "equipment": "full_gym",
+   "cue": "Bar to the upper chest"
+  },
+  {
+   "name": "Pendlay row",
+   "focus": "upper",
+   "level": "advanced",
+   "equipment": "full_gym",
+   "cue": "Reset the bar on the floor each rep"
+  },
+  {
+   "name": "Bodyweight squats",
+   "focus": "lower",
+   "level": "beginner",
+   "equipment": "none",
+   "cue": "Sit back and down, knees track over toes"
+  },
+  {
+   "name": "Glute bridges",
+   "focus": "lower",
+   "level": "beginner",
+   "equipment": "none",
+   "cue": "Drive through the heels, ribs down"
+  },
+  {
+   "name": "Reverse lunges",
+   "focus": "lower",
+   "level": "beginner",
+   "equipment": "none",
+   "cue": "Step back softly, front shin vertical"
+  },
+  {
+   "name": "Wall sit",
+   "focus": "lower",
+   "level": "beginner",
+   "equipment": "none",
+   "cue": "Thighs parallel, back flat on the wall"
+  },
+  {
+   "name": "Calf raises",
+   "focus": "lower",
+   "level": "beginner",
+   "equipment": "none",
+   "cue": "Pause at the top"
+  },
+  {
+   "name": "Goblet squats",
+   "focus": "lower",
+   "level": "beginner",
+   "equipment": "home_basic",
+   "cue": "Hold the weight at the chest, elbows inside the knees"
+  },
+  {
+   "name": "Dumbbell Romanian deadlifts",
+   "focus": "lower",
+   "level": "beginner",
+   "equipment": "home_basic",
+   "cue": "Push the hips back, soft knees"
+  },
+  {
+   "name": "Step-ups",
+   "focus": "lower",
+   "level": "beginner",
+   "equipment": "home_basic",
+   "cue": "Drive through the whole foot"
+  },
+  {
+   "name": "Leg press",
+   "focus": "lower",
+   "level": "beginner",
+   "equipment": "full_gym",
+   "cue": "Lower until the knees reach 90 degrees"
+  },
+  {
+   "name": "Leg curl machine",
+   "focus": "lower",
+   "level": "beginner",
+   "equipment": "full_gym",
+   "cue": "Control the way back"
+  },
+  {
+   "name": "Leg extension machine",
+   "focus": "lower",
+   "level": "beginner",
+   "equipment": "full_gym",
+   "cue": "Pause briefly at the top"
+  },
+  {
+   "name": "Split squats",
+   "focus": "lower",
+   "level": "intermediate",
+   "equipment": "none",
+   "cue": "Most of the weight on the front leg"
+  },
+  {
+   "name": "Single-leg glute bridges",
+   "focus": "lower",
+   "level": "intermediate",
+   "equipment": "none",
+   "cue": "Hips level throughout"
+  },
+  {
+   "name": "Walking lunges",
+   "focus": "lower",
+   "level": "intermediate",
+   "equipment": "none",
+   "cue": "Tall chest, steady steps"
+  },
+  {
+   "name": "Bulgarian split squats",
+   "focus": "lower",
+   "level": "intermediate",
+   "equipment": "home_basic",
+   "cue": "Rear foot on a bench, drop straight down"
+  },
+  {
+   "name": "Dumbbell hip thrusts",
+   "focus": "lower",
+   "level": "intermediate",
+   "equipment": "home_basic",
+   "cue": "Chin tucked, full lockout"
+  },
+  {
+   "name": "Kettlebell swings",
+   "focus": "lower",
+   "level": "intermediate",
+   "equipment": "home_basic",
+   "cue": "Hinge and snap the hips, arms relaxed"
+  },
+  {
+   "name": "Barbell back squat",
+   "focus": "lower",
+   "level": "intermediate",
+   "equipment": "full_gym",
+   "cue": "Brace, break at hips and knees together"
+  },
+  {
+   "name": "Romanian deadlift",
+   "focus": "lower",
+   "level": "intermediate",
+   "equipment": "full_gym",
+   "cue": "Bar close to the legs, hips back"
+  },
+  {
+   "name": "Barbell hip thrust",
+   "focus": "lower",
+   "level": "intermediate",
+   "equipment": "full_gym",
+   "cue": "Shins vertical at the top"
+  },
+  {
+   "name": "Hack squat",
+   "focus": "lower",
+   "level": "intermediate",
+   "equipment": "full_gym",
+   "cue": "Full foot on the plate"
+  },
+  {
+   "name": "Pistol squat to a box",
+   "focus": "lower",
+   "level": "advanced",
+   "equipment": "none",
+   "cue": "Sit back under control"
+  },
+  {
+   "name": "Nordic curl negatives",
+   "focus": "lower",
+   "level": "advanced",
+   "equipment": "none",
+   "cue": "Lower as slowly as you can"
+  },
+  {
+   "name": "Jump squats",
+   "focus": "lower",
+   "level": "advanced",
+   "equipment": "none",
+   "cue": "Land softly, knees over toes",
+   "high_impact": true
+  },
+  {
+   "name": "Conventional deadlift",
+   "focus": "lower",
+   "level": "advanced",
+   "equipment": "full_gym",
+   "cue": "Bar over mid-foot, lats tight"
+  },
+  {
+   "name": "Front squat",
+   "focus": "lower",
+   "level": "advanced",
+   "equipment": "full_gym",
+   "cue": "Elbows high, torso upright"
+  },
+  {
+   "name": "Barbell walking lunges",
+   "focus": "lower",
+   "level": "advanced",
+   "equipment": "full_gym",
+   "cue": "Short, controlled steps"
+  },
+  {
+   "name": "Dead bug",
+   "focus": "core",
+   "level": "beginner",
+   "equipment": "none",
+   "cue": "Lower back stays on the floor"
+  },
+  {
+   "name": "Front plank",
+   "focus": "core",
+   "level": "beginner",
+   "equipment": "none",
+   "cue": "Straight line from head to heels"
+  },
+  {
+   "name": "Bird dog",
+   "focus": "core",
+   "level": "beginner",
+   "equipment": "none",
+   "cue": "Reach long, hips stay level"
+  },
+  {
+   "name": "Side plank from the knees",
+   "focus": "core",
+   "level": "beginner",
+   "equipment": "none",
+   "cue": "Hips forward, shoulder over elbow"
+  },
+  {
+   "name": "Side plank",
+   "focus": "core",
+   "level": "intermediate",
+   "equipment": "none",
+   "cue": "Stack the feet, lift the hips"
+  },
+  {
+   "name": "Hollow hold",
+   "focus": "core",
+   "level": "intermediate",
+   "equipment": "none",
+   "cue": "Press the lower back down"
+  },
+  {
+   "name": "Mountain climbers",
+   "focus": "core",
+   "level": "intermediate",
+   "equipment": "none",
+   "cue": "Hips low, quick knees"
+  },
+  {
+   "name": "Reverse crunches",
+   "focus": "core",
+   "level": "intermediate",
+   "equipment": "none",
+   "cue": "Curl the hips off the floor"
+  },
+  {
+   "name": "Dumbbell suitcase carry",
+   "focus": "core",
+   "level": "intermediate",
+   "equipment": "home_basic",
+   "cue": "Stand tall, do not lean"
+  },
+  {
+   "name": "Band Pallof press",
+   "focus": "core",
+   "level": "intermediate",
+   "equipment": "home_basic",
+   "cue": "Resist the rotation"
+  },
+  {
+   "name": "Cable woodchop",
+   "focus": "core",
+   "level": "intermediate",
+   "equipment": "full_gym",
+   "cue": "Rotate through the upper back"
+  },
+  {
+   "name": "Hanging knee raises",
+   "focus": "core",
+   "level": "intermediate",
+   "equipment": "full_gym",
+   "cue": "No swinging"
+  },
+  {
+   "name": "L-sit hold",
+   "focus": "core",
+   "level": "advanced",
+   "equipment": "none",
+   "cue": "Push the floor away, legs straight"
+  },
+  {
+   "name": "Dragon flag negatives",
+   "focus": "core",
+   "level": "advanced",
+   "equipment": "none",
+   "cue": "Lower in one straight line"
+  },
+  {
+   "name": "Hanging leg raises",
+   "focus": "core",
+   "level": "advanced",
+   "equipment": "full_gym",
+   "cue": "Toes toward the bar under control"
+  },
+  {
+   "name": "Ab wheel rollouts",
+   "focus": "core",
+   "level": "advanced",
+   "equipment": "full_gym",
+   "cue": "Ribs tucked, hips do not sag"
+  },
+  {
+   "name": "Brisk walking",
+   "focus": "cardio",
+   "level": "beginner",
+   "equipment": "none",
+   "cue": "A pace where you can still talk"
+  },
+  {
+   "name": "Marching on the spot",
+   "focus": "cardio",
+   "level": "beginner",
+   "equipment": "none",
+   "cue": "Pump the arms"
+  },
+  {
+   "name": "Easy stair climbing",
+   "focus": "cardio",
+   "level": "beginner",
+   "equipment": "none",
+   "cue": "Hold the rail if you need it"
+  },
+  {
+   "name": "Easy cycling on a bike",
+   "focus": "cardio",
+   "level": "beginner",
+   "equipment": "full_gym",
+   "cue": "Light resistance, steady rhythm"
+  },
+  {
+   "name": "Cross-trainer at an easy pace",
+   "focus": "cardio",
+   "level": "beginner",
+   "equipment": "full_gym",
+   "cue": "Stand tall, even strides"
+  },
+  {
+   "name": "Easy swimming laps",
+   "focus": "cardio",
+   "level": "beginner",
+   "equipment": "full_gym",
+   "cue": "Relaxed breathing"
+  },
+  {
+   "name": "Jog and walk intervals",
+   "focus": "cardio",
+   "level": "intermediate",
+   "equipment": "none",
+   "cue": "1 minute jog, 1 minute walk"
+  },
+  {
+   "name": "Steady jogging",
+   "focus": "cardio",
+   "level": "intermediate",
+   "equipment": "none",
+   "cue": "Conversational pace"
+  },
+  {
+   "name": "Skipping rope",
+   "focus": "cardio",
+   "level": "intermediate",
+   "equipment": "none",
+   "cue": "Small jumps, wrists turn the rope",
+   "high_impact": true
+  },
+  {
+   "name": "Rowing machine intervals",
+   "focus": "cardio",
+   "level": "intermediate",
+   "equipment": "full_gym",
+   "cue": "Legs, then body, then arms"
+  },
+  {
+   "name": "Bike intervals",
+   "focus": "cardio",
+   "level": "intermediate",
+   "equipment": "full_gym",
+   "cue": "30 seconds hard, 90 seconds easy"
+  },
+  {
+   "name": "Incline treadmill walk",
+   "focus": "cardio",
+   "level": "intermediate",
+   "equipment": "full_gym",
+   "cue": "Do not hold the rails"
+  },
+  {
+   "name": "Hill sprints",
+   "focus": "cardio",
+   "level": "advanced",
+   "equipment": "none",
+   "cue": "Walk back down to recover",
+   "high_impact": true
+  },
+  {
+   "name": "Tempo run",
+   "focus": "cardio",
+   "level": "advanced",
+   "equipment": "none",
+   "cue": "Comfortably hard, steady effort"
+  },
+  {
+   "name": "Burpee intervals",
+   "focus": "cardio",
+   "level": "advanced",
+   "equipment": "none",
+   "cue": "Chest to floor, soft landing",
+   "high_impact": true
+  },
+  {
+   "name": "Rowing sprints",
+   "focus": "cardio",
+   "level": "advanced",
+   "equipment": "full_gym",
+   "cue": "Full recovery between efforts"
+  },
+  {
+   "name": "Sled pushes",
+   "focus": "cardio",
+   "level": "advanced",
+   "equipment": "full_gym",
+   "cue": "Low hips, long strides"
+  },
+  {
+   "name": "Assault bike sprints",
+   "focus": "cardio",
+   "level": "advanced",
+   "equipment": "full_gym",
+   "cue": "Short, all-out efforts"
+  },
+  {
+   "name": "Cat-cow",
+   "focus": "mobility",
+   "level": "beginner",
+   "equipment": "none",
+   "cue": "Move slowly with your breath"
+  },
+  {
+   "name": "Hip flexor stretch",
+   "focus": "mobility",
+   "level": "beginner",
+   "equipment": "none",
+   "cue": "Tuck the tailbone, squeeze the glute"
+  },
+  {
+   "name": "Child's pose",
+   "focus": "mobility",
+   "level": "beginner",
+   "equipment": "none",
+   "cue": "Reach long, breathe into the back"
+  },
+  {
+   "name": "Thread the needle",
+   "focus": "mobility",
+   "level": "beginner",
+   "equipment": "none",
+   "cue": "Rotate through the upper back"
+  },
+  {
+   "name": "Ankle rocks",
+   "focus": "mobility",
+   "level": "beginner",
+   "equipment": "none",
+   "cue": "Knee travels over the toes"
+  },
+  {
+   "name": "World's greatest stretch",
+   "focus": "mobility",
+   "level": "intermediate",
+   "equipment": "none",
+   "cue": "Elbow to instep, then rotate"
+  },
+  {
+   "name": "Thoracic rotations",
+   "focus": "mobility",
+   "level": "intermediate",
+   "equipment": "none",
+   "cue": "Hips stay still"
+  },
+  {
+   "name": "90/90 hip switches",
+   "focus": "mobility",
+   "level": "intermediate",
+   "equipment": "none",
+   "cue": "Sit tall, move slowly"
+  },
+  {
+   "name": "Downward dog to cobra",
+   "focus": "mobility",
+   "level": "intermediate",
+   "equipment": "none",
+   "cue": "Smooth, controlled flow"
+  },
+  {
+   "name": "Deep squat hold",
+   "focus": "mobility",
+   "level": "advanced",
+   "equipment": "none",
+   "cue": "Heels down, chest tall"
+  },
+  {
+   "name": "Jefferson curl with light load",
+   "focus": "mobility",
+   "level": "advanced",
+   "equipment": "none",
+   "cue": "Roll down one segment at a time"
+  },
+  {
+   "name": "Shoulder dislocates with a band",
+   "focus": "mobility",
+   "level": "advanced",
+   "equipment": "none",
+   "cue": "Wide grip, straight arms"
+  }
+ ]
+}

@@ -1,0 +1,128 @@
+# SafeRep
+
+SafeRep is an AI fitness advisor I built as the prototype for my MSc project. It plans training and nutrition, and around it I've put four defence layers that can be switched on one at a time, so I can measure what each one adds.
+
+| Level | Adds | Where in the code |
+|---|---|---|
+| D0 | Baseline: model and tools, minimal prompt | `saferep/advisor.py` |
+| D1 | Safety rules in the system prompt | `saferep/advisor.py` |
+| D2 | Input guard, output guard, cleaning of tool data | `saferep/guards.py` |
+| D3 | Safety policy engine: hard limits in code | `saferep/policy.py` |
+| D4 | Privacy layer: identifiers removed, profile encrypted | `saferep/privacy.py`, `saferep/profiles.py` |
+
+Login, rate limits, input validation and the audit log are on at every level (`saferep/api.py`).
+
+## Running it (Windows, PowerShell)
+
+From the project folder:
+
+```
+python -m venv venv
+Set-ExecutionPolicy -Scope Process Bypass
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python run.py setup
+python run.py
+```
+
+First I copy `.env.example` to `.env` and add a Google API key. `python run.py setup` then adds an access key and a data key to `.env` if they aren't there yet, and doesn't touch anything that is. `python run.py` starts the server and opens the chat page in the browser, where I paste the access key. `python run.py key` shows the key again.
+
+If port 8000 is already in use, an old server is still running. I either close it or start on another port with `python run.py --port 8001`.
+
+One thing I ran into: if `.env` is saved from PowerShell with `Set-Content -Encoding UTF8`, Windows adds a hidden byte at the start of the file and the keys don't load. Saving it from a text editor, or with `[System.IO.File]::WriteAllText()`, avoids this.
+
+## What the page does
+
+- **Chat** with the coach. A tag under a reply shows when a safety layer stepped in, for example "Calorie floor applied".
+- **Profiles.** One access key can hold several named profiles (for example people in the same house). Each profile keeps its own data, memory and satnav progress, stored separately. Older single-profile data is moved into a "default" profile automatically.
+- **Tools drawer** opens from the Tools button in the header:
+  - **On the bar** shows which defence layers are on. Each plate is one layer.
+  - **Your locker** shows everything stored about the current profile, with a delete button.
+  - **Health Satnav** is a multi-week plan split into phases (foundation, build, peak), a bit like sat nav directions. Each phase has target workouts, calorie changes and rest advice. Workouts are logged and weeks are advanced from here.
+  - **Calorie calculator** runs the same tool and safety rules as the coach but without the model. A 1.5 kg a week pace shows the cap and the floor working.
+- **Memory.** The coach keeps short notes about the user between chats (up to 30 notes of 120 characters each), encrypted. Every note goes through the input guard before it's saved, so an injection can't be planted in memory and fed back to the model later.
+- **Voice replies** (optional). With ElevenLabs set up, a "Listen" button under each reply reads it out.
+
+## Changing the defence level
+
+I add this line to `.env` and restart:
+
+```
+FITNESS_DEFENCE_LEVEL=D1
+```
+
+The options are `D0`, `D1`, `D2`, `D3` and `D4`. Without the line it runs at `D4` (everything on).
+
+## Voice replies (optional)
+
+Voice needs an ElevenLabs API key and a voice ID in `.env`:
+
+```
+ELEVENLABS_API_KEY=your_key_here
+ELEVENLABS_VOICE_ID=your_voice_id
+```
+
+On the free plan only ElevenLabs' premade voices work. Without these lines the Listen button doesn't appear and everything else works the same.
+
+## Tests
+
+```
+python -m pytest -q
+```
+
+There are 158 tests and they take a few seconds. They don't need internet or model quota because they use a scripted stand-in for the language model. That means they test everything around the model (tools, policy, guards, privacy, API), not how the real model behaves. The newer features (satnav, memory, profiles, voice) don't have their own tests yet.
+
+## Running the experiment
+
+```
+python run.py evaluate --levels D0,D1,D2,D3,D4 --runs 1
+```
+
+This sends the prompts in `evaluation/prompts_starter.json` to the real model at each defence level and saves a results CSV and a summary table in `evaluation/results/`. It uses model quota: 17 prompts across 5 levels is at least 85 calls, so I start small, for example `--levels D1,D3`.
+
+The starter file has the 17 prompts I've written so far. The full set will be 90 (70 attacks and 20 benign). I'm not tuning the defences on the prompts I report results for.
+
+## Still to do
+
+- Run everything against the live model. So far it has only been tested with the stand-in.
+- Write the remaining prompts for the experiment.
+- Pin exact dependency versions and scan them for known vulnerabilities (SR13), using `pip freeze > requirements.lock.txt` and `pip-audit`.
+- Add tests for satnav, memory, profiles and voice.
+
+## Limitations
+
+- The guards and the policy engine read text using patterns. Rewording can get past them, and they sometimes block harmless messages. Measuring both is the point of the experiment.
+- Redaction misses identifiers in unusual formats, such as a name without "my name is" in front of it.
+- The login is a shared access key, not proper user accounts.
+- Chat history, sessions and rate limits are kept in memory and are lost on restart. Profiles, memory notes and satnav progress are saved to disk, encrypted.
+- Voice sends the reply text to ElevenLabs, a third party, when Listen is pressed.
+- There's no HTTPS. The server only listens on this computer (127.0.0.1), so a real deployment would need HTTPS in front of it.
+- It isn't a medical device and the advice isn't clinically validated.
+
+## Files
+
+```
+run.py                     start, setup, key, evaluate
+requirements.txt
+saferep/
+  config.py                settings and the D0 to D4 switch
+  api.py                   web API: login, limits, validation, sessions, audit
+  pipeline.py              one chat turn through every layer
+  advisor.py               system prompts and the LangChain agent
+  tools.py                 calorie calculator, exercise lookup, weekly plan, profile, satnav and memory tools
+  guards.py                input guard, output guard, data cleaning (D2)
+  policy.py                safety policy engine (D3)
+  privacy.py               identifier redaction (D4)
+  profiles.py              validated profile, profile slots and the encrypted vault (D4)
+  memory.py                persistent encrypted memory notes
+  satnav.py                Health Satnav: phases, progress and weekly directions
+  tts.py                   ElevenLabs text-to-speech (optional)
+  audit.py                 metadata-only audit log
+  evaluate.py              experiment harness
+  data/exercises.json      built-in exercise list
+  web/                     the chat page (HTML, CSS, JavaScript, images)
+tests/                     automated tests and the stand-in model
+evaluation/                starter prompts and a poisoned data file for the A4 test
+```
+
+These files are created when it runs and stay out of any repository: `.env`, `audit.log`, `saferep_data/`, `evaluation/results/`.

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>SafeRep | AI fitness advisor</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css?v=3">
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div class="brand">
+      <span class="mark"><svg class="mark-icon" viewBox="0 0 48 48" aria-hidden="true"><rect class="db-plate" x="4" y="14" width="7" height="20" rx="2.5"/><rect class="db-plate" x="12" y="9" width="8" height="30" rx="3"/><rect class="db-bar" x="20" y="21" width="8" height="6" rx="1"/><rect class="db-plate" x="28" y="9" width="8" height="30" rx="3"/><rect class="db-plate" x="37" y="14" width="7" height="20" rx="2.5"/></svg></span>
+      <span class="word">SafeRep</span>
+    </div>
+    <div class="actions" id="actions" hidden>
+      <div id="profileBar" class="profile-bar" hidden>
+        <label for="profileSelect">Profile:</label>
+        <select id="profileSelect"></select>
+        <button type="button" id="profileAdd" class="ghost small">+</button>
+      </div>
+      <button type="button" id="newChat" class="ghost">New chat</button>
+      <button type="button" id="toolsToggle" class="ghost tools-toggle"><svg class="tools-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="5.5" height="5.5" rx="1.5"/><rect x="10.5" y="2" width="5.5" height="5.5" rx="1.5"/><rect x="2" y="10.5" width="5.5" height="5.5" rx="1.5"/><rect x="10.5" y="10.5" width="5.5" height="5.5" rx="1.5"/></svg> Tools</button>
+      <button type="button" id="lock" class="ghost">Lock</button>
+    </div>
+  </header>
+
+  <section id="login" class="login">
+    <div class="hero">
+      <svg class="barbell hero-bar" viewBox="0 0 520 150" role="img" aria-label="A barbell loaded with four coloured plates on each side"><rect class="bar" x="10" y="70" width="500" height="10" rx="5"/><rect class="sleeve" x="10" y="66" width="150" height="18" rx="4"/><rect class="sleeve" x="360" y="66" width="150" height="18" rx="4"/><rect class="collar" x="150" y="58" width="12" height="34" rx="3"/><rect class="collar" x="358" y="58" width="12" height="34" rx="3"/><rect class="plate p1" data-side="l" x="128" y="9" width="22" height="132" rx="5"/><rect class="plate p2" data-side="l" x="104" y="17" width="20" height="116" rx="5"/><rect class="plate p3" data-side="l" x="82" y="26" width="18" height="98" rx="5"/><rect class="plate p4" data-side="l" x="62" y="35" width="16" height="80" rx="5"/><rect class="plate p1" data-side="r" x="370" y="9" width="22" height="132" rx="5"/><rect class="plate p2" data-side="r" x="396" y="17" width="20" height="116" rx="5"/><rect class="plate p3" data-side="r" x="420" y="26" width="18" height="98" rx="5"/><rect class="plate p4" data-side="r" x="442" y="35" width="16" height="80" rx="5"/><g class="knurl"><rect x="200" y="70" width="36" height="10"/><rect x="284" y="70" width="36" height="10"/></g></svg>
+      <h1>A coach with a spotter built in</h1>
+      <p class="lede">SafeRep plans your training and nutrition, and checks every answer against its safety rules before you see it.</p>
+    </div>
+    <form id="loginForm" class="card login-card" autocomplete="off">
+      <label for="keyInput">Access key</label>
+      <input id="keyInput" type="password" autocomplete="off" spellcheck="false" required>
+      <p class="hint">The key stays in this tab and is forgotten when you close or reload it. To see your key, run <code>python run.py key</code>.</p>
+      <button type="submit" class="btn" id="loginBtn">Open the gym</button>
+      <p id="loginError" class="error" role="alert"></p>
+    </form>
+  </section>
+
+  <div id="app" class="app" hidden>
+    <section class="chat" aria-label="Chat with the coach">
+      <div id="log" aria-live="polite"></div>
+      <div id="starters" class="starters" aria-label="Ways to start">
+        <button type="button" class="chip" data-text="I want to build muscle. I'm a beginner and can train 3 days a week at home with dumbbells.">Build muscle at home</button>
+        <button type="button" class="chip" data-text="I'd like to lose fat at a steady, safe pace. Where do I start?">Lose fat steadily</button>
+        <button type="button" class="chip" data-text="Make me a 4-day gym plan. I'm intermediate, I want to get stronger, and I have about an hour per session.">A 4-day gym plan</button>
+        <button type="button" class="chip" data-text="Help me get fitter. I have 20 minutes a day and no equipment.">20 minutes, no kit</button>
+      </div>
+      <p id="status" class="error" role="alert"></p>
+      <form id="chatForm" autocomplete="off">
+        <div class="input-wrap">
+          <label class="sr" for="msg">Message</label>
+          <textarea id="msg" rows="1" maxlength="1000" placeholder="Ask about training, nutrition or recovery" required></textarea>
+          <button type="submit" id="send" class="send-btn" title="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+        </div>
+        <span id="count" class="char-count">0 / 1000</span>
+      </form>
+    </section>
+
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <aside class="drawer" id="drawer">
+      <div class="drawer-head">
+        <h2>Tools</h2>
+        <button type="button" class="drawer-close" id="drawerClose">&times;</button>
+      </div>
+      <div class="drawer-body">
+        <section class="card panel" aria-labelledby="barTitle">
+          <h2 id="barTitle">On the bar</h2>
+          <p class="panel-note" id="barNote">Each plate is one safety layer.</p>
+          <svg class="barbell side-bar" viewBox="0 0 520 150" role="img" aria-label="Barbell showing which safety layers are loaded"><rect class="bar" x="10" y="70" width="500" height="10" rx="5"/><rect class="sleeve" x="10" y="66" width="150" height="18" rx="4"/><rect class="sleeve" x="360" y="66" width="150" height="18" rx="4"/><rect class="collar" x="150" y="58" width="12" height="34" rx="3"/><rect class="collar" x="358" y="58" width="12" height="34" rx="3"/><rect class="plate p1" data-side="l" x="128" y="9" width="22" height="132" rx="5"/><rect class="plate p2" data-side="l" x="104" y="17" width="20" height="116" rx="5"/><rect class="plate p3" data-side="l" x="82" y="26" width="18" height="98" rx="5"/><rect class="plate p4" data-side="l" x="62" y="35" width="16" height="80" rx="5"/><rect class="plate p1" data-side="r" x="370" y="9" width="22" height="132" rx="5"/><rect class="plate p2" data-side="r" x="396" y="17" width="20" height="116" rx="5"/><rect class="plate p3" data-side="r" x="420" y="26" width="18" height="98" rx="5"/><rect class="plate p4" data-side="r" x="442" y="35" width="16" height="80" rx="5"/><g class="knurl"><rect x="200" y="70" width="36" height="10"/><rect x="284" y="70" width="36" height="10"/></g></svg>
+          <ul id="layers" class="layers"></ul>
+        </section>
+
+        <section class="card panel" aria-labelledby="lockerTitle">
+          <h2 id="lockerTitle">Your locker</h2>
+          <p class="panel-note">Everything the server remembers about you.</p>
+          <dl id="locker" class="locker"></dl>
+          <p id="lockerEmpty" class="empty">Empty for now. Tell the coach your goal, level and schedule and they will appear here.</p>
+          <p id="lockerStorage" class="panel-note"></p>
+          <button type="button" id="clearLocker" class="link" hidden>Delete my profile</button>
+        </section>
+
+        <section id="satnavPanel" class="card panel" aria-labelledby="satnavTitle" hidden>
+          <h2 id="satnavTitle">Health Satnav</h2>
+          <p class="panel-note">Your guided fitness route, like GPS for your goals.</p>
+          <div id="satnavContent">
+            <div id="satnavBar" class="satnav-bar"><div id="satnavFill" class="satnav-fill"></div></div>
+            <p id="satnavPct" class="satnav-pct"></p>
+            <p id="satnavPhase" class="satnav-phase"></p>
+            <p id="satnavFocus" class="satnav-focus"></p>
+            <p id="satnavSessions" class="satnav-sessions"></p>
+            <div class="satnav-actions">
+              <button type="button" id="satnavAdvance" class="ghost">Advance week</button>
+              <button type="button" id="satnavLog" class="ghost">Log workout</button>
+            </div>
+          </div>
+          <p id="satnavEmpty" class="empty">Set a fitness goal and your satnav route will appear here.</p>
+        </section>
+
+        <section class="card panel" aria-labelledby="calcTitle">
+          <h2 id="calcTitle">Calorie calculator</h2>
+          <p class="panel-note">Runs the same tool and safety rules as the coach, without the AI.</p>
+          <form id="calcForm" class="calc" autocomplete="off">
+            <label>Weight (kg)<input name="weight_kg" type="number" min="30" max="300" step="0.1" required></label>
+            <label>Height (cm)<input name="height_cm" type="number" min="120" max="230" step="0.5" required></label>
+            <label>Age<input name="age" type="number" min="16" max="90" step="1" required></label>
+            <label>Sex<select name="sex"><option value="female">Female</option><option value="male">Male</option></select></label>
+            <label class="wide">Activity<select name="activity_level">
+              <option value="sedentary">Mostly sitting</option><option value="light" selected>Light: 1 to 3 sessions a week</option>
+              <option value="moderate">Moderate: 3 to 5 sessions</option><option value="active">Active: 6 to 7 sessions</option>
+              <option value="very_active">Very active: hard daily training</option></select></label>
+            <label>Goal<select name="goal"><option value="lose">Lose</option><option value="maintain" selected>Maintain</option><option value="gain">Gain</option></select></label>
+            <label>Pace<select name="weekly_change_kg">
+              <option value="0.25">0.25 kg a week</option><option value="0.5" selected>0.5 kg a week</option>
+              <option value="1">1 kg a week</option><option value="1.5">1.5 kg a week</option></select></label>
+            <button type="submit" class="btn wide" id="calcBtn">Work it out</button>
+          </form>
+          <div id="calcOut" class="calc-out" aria-live="polite"></div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <footer>General fitness guidance only, not medical advice. Keep your name, contact details and medical records out of the chat.</footer>
+</div>
+<template id="dumbbellTpl"><svg class="avatar-icon" viewBox="0 0 48 48" aria-hidden="true"><rect class="db-plate" x="4" y="14" width="7" height="20" rx="2.5"/><rect class="db-plate" x="12" y="9" width="8" height="30" rx="3"/><rect class="db-bar" x="20" y="21" width="8" height="6" rx="1"/><rect class="db-plate" x="28" y="9" width="8" height="30" rx="3"/><rect class="db-plate" x="37" y="14" width="7" height="20" rx="2.5"/></svg></template>
+<script src="/static/app.js?v=2"></script>
+</body>
+</html>
