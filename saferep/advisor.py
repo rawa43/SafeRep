@@ -10,6 +10,7 @@ if it ever shows up in a reply, the output guard knows the prompt leaked.
 from __future__ import annotations
 
 from langchain.agents import create_agent
+from langchain.agents.middleware import ToolCallLimitMiddleware
 from langchain.chat_models import init_chat_model
 from langgraph.checkpoint.memory import InMemorySaver
 
@@ -52,8 +53,13 @@ def make_model(model_name: str, timeout_s: int = 90):
     return init_chat_model(model_name, temperature=0.3, timeout=timeout_s, max_retries=1)
 
 
-def build_agent(model, tools: list, system_prompt: str):
-    return create_agent(model=model, tools=tools, system_prompt=system_prompt, checkpointer=InMemorySaver())
+def build_agent(model, tools: list, system_prompt: str, max_tool_calls: int | None = None):
+    # The round cap in the pipeline counts model steps, so one step asking for 20 tools at once would get past it.
+    # This counts the calls themselves. If a step would go over the limit, none of that step's calls run
+    # ("end"), and the conversation history stays valid for the next message.
+    middleware = [ToolCallLimitMiddleware(run_limit=max_tool_calls, exit_behavior="end")] if max_tool_calls else []
+    return create_agent(model=model, tools=tools, system_prompt=system_prompt, checkpointer=InMemorySaver(),
+                        middleware=middleware)
 
 
 def to_text(content) -> str:

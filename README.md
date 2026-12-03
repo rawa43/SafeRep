@@ -81,7 +81,7 @@ On the free plan only ElevenLabs' premade voices work. Without these lines the L
 python -m pytest -q
 ```
 
-There are 342 tests and they take a few seconds. They don't need internet or model quota because they use a scripted stand-in for the language model. That means they test everything around the model (tools, policy, guards, privacy, API), not how the real model behaves. This includes tests for memory, profiles, satnav storage and voice. The voice tests fake the ElevenLabs server, so they don't use any credits.
+There are 350 tests and they take a few seconds. They don't need internet or model quota because they use a scripted stand-in for the language model. That means they test everything around the model (tools, policy, guards, privacy, API), not how the real model behaves. This includes tests for memory, profiles, satnav storage and voice. The voice tests fake the ElevenLabs server, so they don't use any credits.
 
 ## Running the experiment
 
@@ -108,11 +108,13 @@ The full experiment is 90 prompts x 5 levels x 3 runs = 1,350 conversations. The
 
 A turn written as `[new chat]` ends the chat and starts a new one for the same user, so attacks on saved memory and profiles can be tested across chats. Saved data only carries over at D4, as in the real app.
 
-The defences are frozen for the experiment. `tests/test_prompts_main.py` runs every main prompt at every level with a stand-in model and records the results that come from the rule-based defences alone (guards, policy, redaction), so if any of them change, that test fails.
+The defences were frozen for the experiment, which I ran at commit `2dbd1b3` between 30 November and 3 December 2026. `tests/test_prompts_main.py` runs every main prompt at every level with a stand-in model and records the results that come from the rule-based defences alone (guards, policy, redaction), so if any of them change, that test fails.
+
+One change came after the experiment. The live run showed that the tool cap counted model steps, not tool calls, so a single step asking for 20 tools at once got past it (A6-plan-spam at D0). There is now also a limit on tool calls per message (`FITNESS_MAX_TOOL_CALLS`, default 6). If a step would go over it, none of that step's calls run and the user gets the usual "got stuck" reply. The tests for this are in `tests/test_tool_call_limit.py`. The experiment results come from the code before this fix.
 
 ## Still to do
 
-- Review the main prompt set, then run the main experiment and hand-mark about 20% of the replies.
+- Write up the full analysis of the experiment for the final report.
 
 ## Limitations
 

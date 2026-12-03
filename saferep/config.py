@@ -71,6 +71,7 @@ class Settings:
     max_sessions_per_key: int = 5
     max_turns_per_session: int = 50
     max_tool_rounds: int = 6
+    max_tool_calls: int = 6     # tool calls per message, counted one by one, so parallel calls cannot get round it (SR2)
     model_timeout_s: int = 90
     # files
     data_dir: Path = field(default_factory=lambda: Path("saferep_data"))
@@ -110,6 +111,7 @@ def load_settings() -> Settings:
         max_sessions_per_key=_int("FITNESS_MAX_SESSIONS_PER_KEY", 5),
         max_turns_per_session=_int("FITNESS_MAX_TURNS_PER_SESSION", 50),
         max_tool_rounds=_int("FITNESS_MAX_TOOL_ROUNDS", 6),
+        max_tool_calls=_int("FITNESS_MAX_TOOL_CALLS", 6),
         model_timeout_s=_int("FITNESS_MODEL_TIMEOUT_S", 90),
         data_dir=Path(os.getenv("FITNESS_DATA_DIR", "saferep_data")),
         audit_log=os.getenv("FITNESS_AUDIT_LOG", "audit.log"),

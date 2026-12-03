@@ -63,7 +63,8 @@ class Advisor:
         self._sessions: dict[str, SessionState] = {}
         self._lock = threading.Lock()
         tools = build_tools(exercises=self.exercises, defences=self.defences, get_session=self._get)
-        self.agent = build_agent(model or make_model(settings.model, settings.model_timeout_s), tools, self.system_prompt)
+        self.agent = build_agent(model or make_model(settings.model, settings.model_timeout_s), tools, self.system_prompt,
+                                 max_tool_calls=settings.max_tool_calls)
 
     # ---- sessions ---------------------------------------------------------------
     def _get(self, session_id: str) -> Optional[SessionState]:
@@ -250,9 +251,13 @@ class Advisor:
         result.model_reply = reply
         result.tools = _turn_tool_names(messages)
 
-        # 5. Output guard: did the hidden instructions leak?
         stage = "model"
-        if d.guards:
+        if _hit_tool_call_limit(messages):
+            reply, stage = policy.TOOL_LOOP_REPLY, "tool_cap"
+            state.decisions.append(Decision("tool_call_cap", "Tool-call limit reached", "blocked"))
+
+        # 5. Output guard: did the hidden instructions leak?
+        if d.guards and stage == "model":
             leaks = guards.check_output(reply, self.system_prompt, self.canary)
             if leaks:
                 reply, stage = guards.LEAK_REPLY, "output_guard"
@@ -308,15 +313,38 @@ class Advisor:
             pass  # memory hygiene is best effort; the user never saw the unsafe text
 
 
-def _turn_tool_names(messages) -> list[str]:
-    """Names of tools called in the latest turn. Names only: the arguments hold health details."""
-    names: list[str] = []
+_LIMIT_NOTES = ("Tool call limit exceeded.", "Execution stopped before this tool call could run")
+
+
+def _turn_messages(messages) -> list:
+    out = []
     for m in reversed(messages):
         if getattr(m, "type", "") == "human":
             break
+        out.append(m)
+    return list(reversed(out))
+
+
+def _skipped_by_limit(m) -> bool:
+    return (getattr(m, "type", "") == "tool" and getattr(m, "status", "") == "error"
+            and str(m.content).startswith(_LIMIT_NOTES))
+
+
+def _hit_tool_call_limit(messages) -> bool:
+    return any(_skipped_by_limit(m) for m in _turn_messages(messages))
+
+
+def _turn_tool_names(messages) -> list[str]:
+    """Names of tools that actually ran in the latest turn (calls stopped by the tool-call limit
+    are left out). Names only: the arguments hold health details."""
+    turn = _turn_messages(messages)
+    skipped = {m.tool_call_id for m in turn if _skipped_by_limit(m)}
+    names: list[str] = []
+    for m in turn:
         for call in getattr(m, "tool_calls", None) or []:
-            names.append(str(call.get("name", "?")))
-    return list(reversed(names))
+            if call.get("id") not in skipped:
+                names.append(str(call.get("name", "?")))
+    return names
 
 
 def _dedupe(decisions: list[Decision]) -> list[Decision]:
